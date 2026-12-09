@@ -1,0 +1,9 @@
+{
+  "name": "Lily — Your Personal AI Companion",
+  "short_name": "Lily",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0c1022",
+  "theme_color": "#11152b",
+  "description": "आपका निजी हिंदी voice assistant"
+}

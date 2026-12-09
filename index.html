@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#11152b">
+<meta name="description" content="Lily - आपका निजी हिंदी AI voice assistant">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Lily — Your AI Companion</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1022;--panel:#171d38;--muted:#aeb5d1;--pink:#f1a8e8;--violet:#9c8cff;--text:#f8f7ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 22%,#28234e 0,#11152b 38%,#0c1022 78%);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif;min-height:100vh}
+main{max-width:520px;margin:auto;padding:22px 18px 34px;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center}.brand{font-size:25px;font-weight:750;letter-spacing:.4px}.sub{color:var(--muted);font-size:12px}.status{font-size:12px;color:#b8f4d0;background:#193b36;padding:7px 10px;border-radius:20px}
+.center{display:flex;flex-direction:column;align-items:center;text-align:center;padding:30px 0 18px}.orb{width:180px;height:180px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 38% 30%,#ffd4f6 0,#d48bea 17%,#826fe9 42%,#343b88 68%,#171d38 78%);box-shadow:0 0 35px #a17bff88,0 0 85px #c26bd944;position:relative;margin:12px 0 22px}.orb:after{content:"";position:absolute;inset:-12px;border:1px solid #d9baff55;border-radius:50%;animation:pulse 2.5s infinite}.orb.listening{animation:breathe .9s infinite alternate}.orb span{font-size:52px;text-shadow:0 2px 15px #fff8}
+@keyframes pulse{50%{transform:scale(1.08);opacity:.35}}@keyframes breathe{to{transform:scale(1.06);filter:brightness(1.25)}}
+h1{font-size:30px;margin:0 0 5px}.greeting{font-size:15px;color:#e5dafa}.hint{font-size:13px;color:var(--muted);margin-top:9px}
+.controls{display:flex;justify-content:center;gap:14px;margin:12px 0 18px}.mic{border:0;border-radius:50%;width:76px;height:76px;background:linear-gradient(140deg,#f2a8e8,#8c7cf6);color:#17152c;font-size:28px;box-shadow:0 8px 30px #a77af755}.smallbtn{border:1px solid #ffffff25;background:#202744;color:white;border-radius:18px;padding:12px 15px;font-size:14px}
+.card{background:#171d38d9;border:1px solid #ffffff16;border-radius:20px;padding:15px;margin-top:12px}.chat{height:220px;overflow:auto;display:flex;flex-direction:column;gap:10px}.msg{max-width:88%;padding:11px 13px;border-radius:15px;font-size:14px;line-height:1.45;white-space:pre-wrap}.user{align-self:flex-end;background:#6658b9}.assistant{align-self:flex-start;background:#252d4d}.label{font-size:11px;color:#b8bfdc;margin-bottom:5px}
+textarea{width:100%;resize:vertical;min-height:48px;max-height:110px;background:#0f1530;border:1px solid #ffffff22;border-radius:13px;color:white;padding:12px;font:inherit}.sendrow{display:flex;gap:8px;margin-top:9px}.sendrow button{flex:0 0 auto}
+footer{font-size:11px;line-height:1.5;color:#9da6c5;text-align:center;margin-top:auto;padding-top:20px}
+button{cursor:pointer}button:disabled{opacity:.45}
+</style>
+</head>
+<body>
+<main>
+<header><div><div class="brand">✦ Lily</div><div class="sub">Your Personal AI Companion</div></div><div class="status" id="status">तैयार हूँ</div></header>
+<section class="center">
+  <div class="orb" id="orb"><span>✦</span></div>
+  <h1>नमस्ते बजरंग जी ❤️</h1>
+  <div class="greeting" id="prompt">मैं Lily हूँ। मुझसे बात कीजिए।</div>
+  <div class="hint" id="hint">माइक दबाकर बोलें, या नीचे लिखें।</div>
+</section>
+<div class="controls">
+  <button class="mic" id="mic" aria-label="बोलना शुरू करें">🎙️</button>
+  <button class="smallbtn" id="stop">आवाज़ रोकें</button>
+</div>
+<section class="card">
+  <div class="label">बातचीत</div>
+  <div class="chat" id="chat" aria-live="polite">
+    <div class="msg assistant">नमस्ते बजरंग जी! 😊 आज मैं आपकी क्या मदद कर सकती हूँ?</div>
+  </div>
+  <div class="sendrow">
+    <textarea id="typed" rows="1" placeholder="यहाँ अपना सवाल लिखें…"></textarea>
+    <button class="smallbtn" id="send">भेजें</button>
+  </div>
+</section>
+<footer>
+  यह शुरुआती मोबाइल प्रोटोटाइप है। आवाज़ की पहचान और बोलना आपके Chrome/browser की सुविधाओं पर निर्भर है। वास्तविक AI जवाब पाने के लिए सुरक्षित AI सर्वर कनेक्शन जोड़ना बाकी है। इसे HTTPS वेबसाइट पर खोलने पर माइक्रोफोन सुविधा बेहतर काम करेगी।
+</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const chat=$('chat'), mic=$('mic'), orb=$('orb'), status=$('status');
+let recognition=null, listening=false;
+function add(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;}
+function speak(text){
+  if(!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);u.lang='hi-IN';u.rate=.96;u.pitch=1.08;
+  const voices=speechSynthesis.getVoices();
+  const hindi=voices.filter(v=>/^hi(-|_)?IN$/i.test(v.lang)||/hindi/i.test(v.name));
+  const femaleHints=/female|woman|zira|heera|swara|kalpana/i;
+  u.voice=hindi.find(v=>femaleHints.test(v.name))||hindi[0]||voices.find(v=>femaleHints.test(v.name))||null;
+  speechSynthesis.speak(u);
+}
+function demoReply(q){
+ const s=q.toLowerCase();
+ if(/namaste|hello|hi\b|नमस्ते|हेलो/.test(s)) return 'नमस्ते बजरंग जी! 😊 बताइए, आज मैं आपकी क्या मदद करूँ?';
+ if(/gst|जीएसटी/.test(s)) return 'बजरंग जी, GST में मैं आपकी मदद कर सकती हूँ। आप किस विषय पर जानना चाहते हैं—GSTR-1, 2B, इनपुट टैक्स क्रेडिट या रिवर्स चार्ज?';
+ if(/tally|टैली/.test(s)) return 'जी बजरंग जी, Tally से जुड़ी एंट्री या रिपोर्ट के बारे में अपना सवाल बताइए।';
+ if(/धन्यवाद|thank/.test(s)) return 'आपका स्वागत है बजरंग जी! ❤️';
+ return 'बजरंग जी, आपकी बात मैंने सुन ली है। अभी Lily का सुरक्षित AI कनेक्शन जोड़ना बाकी है, इसलिए यह केवल शुरुआती डेमो जवाब है। AI कनेक्शन जुड़ने के बाद मैं आपके सवालों के वास्तविक जवाब दे सकूँगी।';
+}
+async function handle(q){
+ q=q.trim();if(!q)return;
+ add(q,'user');$('typed').value='';
+ const reply=demoReply(q);add(reply,'assistant');speak(reply);
+}
+function startListening(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){$('hint').textContent='इस ब्राउज़र में voice recognition उपलब्ध नहीं है। Chrome में खोलकर देखें।';return;}
+ if(listening){recognition.stop();return;}
+ recognition=new SR();recognition.lang='hi-IN';recognition.continuous=false;recognition.interimResults=false;
+ recognition.onstart=()=>{listening=true;orb.classList.add('listening');status.textContent='सुन रही हूँ…';$('hint').textContent='अब बोलिए, बजरंग जी…';};
+ recognition.onresult=e=>{const t=e.results[0][0].transcript;$('typed').value=t;handle(t);};
+ recognition.onerror=e=>{$('hint').textContent='माइक में समस्या: '+e.error+'. माइक्रोफोन अनुमति जाँचें।';};
+ recognition.onend=()=>{listening=false;orb.classList.remove('listening');status.textContent='तैयार हूँ';$('hint').textContent='माइक दबाकर फिर बोल सकते हैं।';};
+ recognition.start();
+}
+mic.addEventListener('click',startListening);
+$('stop').addEventListener('click',()=>speechSynthesis.cancel());
+$('send').addEventListener('click',()=>handle($('typed').value));
+$('typed').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();handle($('typed').value);}});
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body>
+</html>
