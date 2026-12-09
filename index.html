@@ -1,4 +1,4 @@
-<!doctype html>
+!doctype html>
 <html lang="hi">
 <head>
 <meta charset="utf-8">
@@ -89,10 +89,4 @@ function startListening(){
  recognition.start();
 }
 mic.addEventListener('click',startListening);
-$('stop').addEventListener('click',()=>speechSynthesis.cancel());
-$('send').addEventListener('click',()=>handle($('typed').value));
-$('typed').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();handle($('typed').value);}});
-if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
-</script>
-</body>
-</html>
+$('stop').addEventListener('click',()=>speechSynthesis.cancel())
