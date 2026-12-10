@@ -105,7 +105,7 @@
     }
     .chat-title { font-size: 0.85rem; color: #94a3b8; }
     .messages {
-      max-height: 240px;
+      max-height: 260px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -121,6 +121,18 @@
     }
     .msg.user { align-self: flex-end; background: #4f46e5; color: #fff; }
     .msg.lily { align-self: flex-start; background: rgba(255, 255, 255, 0.09); color: #f1f5f9; }
+    .action-btn {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 10px 14px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #ffffff;
+      text-decoration: none;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+    }
     .input-row { display: flex; gap: 8px; margin-top: 4px; }
     .input-row input {
       flex: 1;
@@ -187,10 +199,24 @@
     const textInput = document.getElementById("textInput");
     const sendBtn = document.getElementById("sendBtn");
 
-    function addMessage(text, sender) {
+    function addMessage(text, sender, actionUrl = null, actionLabel = null) {
       const div = document.createElement("div");
       div.className = `msg ${sender}`;
-      div.textContent = text;
+
+      const textNode = document.createElement("div");
+      textNode.textContent = text;
+      div.appendChild(textNode);
+
+      if (actionUrl) {
+        const link = document.createElement("a");
+        link.href = actionUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.className = "action-btn";
+        link.textContent = actionLabel || "यहाँ क्लिक करें";
+        div.appendChild(link);
+      }
+
       messagesEl.appendChild(div);
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
@@ -217,7 +243,7 @@
         });
         const data = await res.json();
         const reply = data.reply || "माफ़ कीजिए, कोई दिक्कत आ गई।";
-        addMessage(reply, "lily");
+        addMessage(reply, "lily", data.actionUrl, data.actionLabel);
         speakText(reply);
       } catch (err) {
         console.error(err);
@@ -226,7 +252,6 @@
       }
     }
 
-    // Text input se bhejna
     sendBtn.addEventListener("click", () => {
       const text = textInput.value;
       textInput.value = "";
@@ -240,13 +265,11 @@
       }
     });
 
-    // Aawaz rokna
     stopBtn.addEventListener("click", () => {
       window.speechSynthesis.cancel();
       statusBadge.textContent = "तैयार हूँ";
     });
 
-    // Mic (Voice Input)
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (SpeechRecognition) {
       const recognition = new SpeechRecognition();
